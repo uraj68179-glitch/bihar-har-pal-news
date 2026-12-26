@@ -573,6 +573,45 @@ async function loadVideoNews() {
     }
 }
 
+// Firestore se E-Paper load karna
+async function loadEPapers() {
+    const epaperGrid = document.getElementById("epaper-grid");
+    if (!epaperGrid) return;
+
+    try {
+        const q = query(collection(db, "epaper"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+
+        if (snap.empty) {
+            epaperGrid.innerHTML = `<p style="color:#64748b; padding:12px; background:var(--card-bg); border-radius:6px;">अभी कोई ई-पेपर उपलब्ध नहीं है।</p>`;
+            return;
+        }
+
+        epaperGrid.innerHTML = "";
+        snap.forEach((docSnap, idx) => {
+            const paper = docSnap.data();
+            const card = document.createElement("article");
+            card.className = "epaper-card" + (idx === 0 ? " latest-paper" : "");
+            card.innerHTML = `
+                <div class="epaper-icon">📄</div>
+                <div class="epaper-info">
+                    ${idx === 0 ? `<span class="epaper-badge">नया संस्करण</span>` : ""}
+                    <h3>${paper.title || "Bihar Har Pal News — E-Paper"}</h3>
+                    <small>📅 ${paper.date || ""}</small>
+                </div>
+                <a href="${paper.pdfUrl}" target="_blank" rel="noopener noreferrer" class="epaper-btn">
+                    पढ़ें / डाउनलोड करें ↗
+                </a>
+            `;
+            epaperGrid.appendChild(card);
+        });
+    } catch (err) {
+        console.error("E-Paper load error:", err);
+        epaperGrid.innerHTML = `<p style="color:#64748b; padding:12px;">ई-पेपर लोड करने में समस्या आई।</p>`;
+    }
+}
+
 loadNews();
 loadLiveAds();
 loadVideoNews();
+loadEPapers();
