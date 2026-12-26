@@ -280,7 +280,7 @@ async function loadNews() {
             return;
         }
 
-        // Breaking News: Continuous seamless ticker (no blank space, no \n)
+        // Breaking News: Continuous seamless left-to-right ticker (fast, no blank space, no \n)
         const sourceBreaking = allPublishedNews;
         const breakingEl = document.getElementById("breaking-news-text");
 
@@ -303,9 +303,9 @@ async function loadNews() {
                 });
             });
 
-            // Thoda fast & balanced dynamic speed
+            // Fast & balanced dynamic speed
             const totalChars = sourceBreaking.reduce((sum, n) => sum + (n.headline || "").length, 0);
-            const durationSec = Math.max(12, Math.round(totalChars * 0.14));
+            const durationSec = Math.max(9, Math.round(totalChars * 0.09));
 
             breakingEl.style.animation = "none";
             void breakingEl.offsetWidth;
