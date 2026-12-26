@@ -1125,6 +1125,79 @@ main.container {
 }
 
 /* ==========================================
+   E-PAPER SECTION
+========================================== */
+
+.epaper-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.epaper-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-left: 5px solid var(--navy-dark);
+    border-radius: 8px;
+    padding: 16px 18px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.epaper-card.latest-paper {
+    border-left-color: var(--primary-red);
+}
+
+.epaper-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+}
+
+.epaper-info {
+    flex: 1;
+}
+
+.epaper-badge {
+    display: inline-block;
+    background: var(--primary-red);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-bottom: 4px;
+}
+
+.epaper-info h3 {
+    font-size: 16px;
+    color: var(--text-main);
+    margin-bottom: 2px;
+}
+
+.epaper-info small {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.epaper-btn {
+    background: var(--primary-red);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+
+.epaper-btn:hover {
+    background: var(--dark-red);
+}
+
+/* ==========================================
    VIDEO NEWS GALLERY
 ========================================== */
 
@@ -1288,6 +1361,21 @@ main.container {
     .search-dropdown {
         right: 5px;
         width: 260px;
+    }
+}
+
+@media (max-width: 768px) {
+    .epaper-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .epaper-card {
+        flex-wrap: wrap;
+    }
+
+    .epaper-btn {
+        width: 100%;
+        text-align: center;
     }
 }
 
