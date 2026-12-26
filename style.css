@@ -367,7 +367,7 @@ a {
 }
 
 /* ==========================================
-   SLIM BREAKING NEWS TICKER (FAST RIGHT-TO-LEFT)
+   SLIM BREAKING NEWS TICKER (FULL HEADLINES ONE-BY-ONE)
 ========================================== */
 
 .breaking {
@@ -427,11 +427,11 @@ a {
     color: var(--text-main);
     white-space: nowrap;
     padding-left: 100%;
-    animation: tickerSlide 12s linear infinite;
+    will-change: transform;
 }
 
 .breaking-marquee:hover .breaking-text {
-    animation-play-state: paused;
+    animation-play-state: paused !important;
 }
 
 @keyframes tickerSlide {
