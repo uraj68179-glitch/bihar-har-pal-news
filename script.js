@@ -280,7 +280,7 @@ async function loadNews() {
             return;
         }
 
-        // Breaking News: Continuous seamless left-to-right ticker (fast, no blank space, no \n)
+        // Breaking News: Continuous seamless right-to-left ticker (fast, no blank space, no \n)
         const sourceBreaking = allPublishedNews;
         const breakingEl = document.getElementById("breaking-news-text");
 
@@ -519,5 +519,60 @@ document.getElementById("reset-filter").addEventListener("click", (e) => {
     document.querySelector('#category-nav a[data-cat="ALL"]').classList.add("active");
 });
 
+// YouTube Link se Embed ID nikalne ka helper
+function getYouTubeVideoId(url) {
+    if (!url) return null;
+    const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+    const match = url.match(regExp);
+    return match ? match[1] : null;
+}
+
+// Firestore se Video News load karna
+async function loadVideoNews() {
+    const videoGrid = document.getElementById("video-news-grid");
+    if (!videoGrid) return;
+
+    try {
+        const q = query(collection(db, "videos"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+
+        if (snap.empty) {
+            videoGrid.innerHTML = `<p style="color:#64748b; padding:12px; background:var(--card-bg); border-radius:6px;">अभी कोई वीडियो न्यूज़ उपलब्ध नहीं है।</p>`;
+            return;
+        }
+
+        videoGrid.innerHTML = "";
+        snap.forEach((docSnap) => {
+            const vid = docSnap.data();
+            const videoId = getYouTubeVideoId(vid.youtubeUrl);
+            if (!videoId) return;
+
+            const card = document.createElement("article");
+            card.className = "video-card";
+            card.innerHTML = `
+                <div class="video-frame-wrapper">
+                    <iframe 
+                        src="https://www.youtube.com/embed/${videoId}" 
+                        title="${vid.title || 'Video News'}" 
+                        frameborder="0" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                        allowfullscreen
+                        loading="lazy">
+                    </iframe>
+                </div>
+                <div class="video-card-body">
+                    <h3>${vid.title || "वीडियो न्यूज़"}</h3>
+                    <small>📅 ${vid.date || ""}</small>
+                </div>
+            `;
+            videoGrid.appendChild(card);
+        });
+    } catch (err) {
+        console.error("Video load error:", err);
+        videoGrid.innerHTML = `<p style="color:#64748b; padding:12px;">वीडियो लोड करने में समस्या आई।</p>`;
+    }
+}
+
 loadNews();
 loadLiveAds();
+loadVideoNews();
