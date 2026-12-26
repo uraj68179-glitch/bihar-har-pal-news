@@ -367,7 +367,7 @@ a {
 }
 
 /* ==========================================
-   SLIM BREAKING NEWS TICKER (SEAMLESS LOOP + NO BLANK SPACE)
+   SLIM BREAKING NEWS TICKER (SEAMLESS LOOP + BLINKING BADGE)
 ========================================== */
 
 .breaking {
@@ -468,6 +468,20 @@ a {
     border-radius: 12px;
     box-shadow: 0 0 8px rgba(196, 0, 0, 0.4);
     flex-shrink: 0;
+    animation: nextBreakBlink 0.9s ease-in-out infinite;
+}
+
+@keyframes nextBreakBlink {
+    0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 10px rgba(234, 88, 12, 0.85);
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.55;
+        box-shadow: 0 0 2px rgba(196, 0, 0, 0.25);
+        transform: scale(0.96);
+    }
 }
 
 /* ==========================================
