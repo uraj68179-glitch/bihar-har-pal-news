@@ -1125,6 +1125,56 @@ main.container {
 }
 
 /* ==========================================
+   VIDEO NEWS GALLERY
+========================================== */
+
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.video-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.video-frame-wrapper {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%;
+    background: #0f172a;
+}
+
+.video-frame-wrapper iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.video-card-body {
+    padding: 12px 14px;
+}
+
+.video-card-body h3 {
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--text-main);
+    margin-bottom: 4px;
+}
+
+.video-card-body small {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* ==========================================
    BOLD NEWSPAPER FOOTER
 ========================================== */
 
@@ -1221,6 +1271,10 @@ main.container {
         grid-template-columns: 1fr;
     }
 
+    .video-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
     .nav-wrapper {
         flex-direction: row !important;
         align-items: center !important;
@@ -1271,7 +1325,8 @@ main.container {
     }
 
     .news-grid,
-    .two-col-grid {
+    .two-col-grid,
+    .video-grid {
         grid-template-columns: 1fr;
     }
 
