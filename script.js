@@ -403,5 +403,99 @@ if (districtToggleBtn && districtDropdownPanel) {
 document.querySelectorAll("#district-filter-bar button").forEach(btn => {
     btn.addEventListener("click", () => {
         const district = btn.getAttribute("data-dist");
-        document.querySelectorAll("#district-filter-bar button").forEach(b => b.classList.remove("active
-                                                                                                 
+        document.querySelectorAll("#district-filter-bar button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        if (districtDropdownPanel) districtDropdownPanel.classList.remove("open");
+        if (districtToggleBtn) districtToggleBtn.classList.remove("open");
+        if (districtArrow) districtArrow.innerText = "▾";
+        if (activeDistrictBadge) {
+            activeDistrictBadge.style.display = "inline-block";
+            activeDistrictBadge.innerText = `चयनित जिला: ${district}`;
+        }
+
+        const matched = allPublishedNews.filter(n =>
+            (n.location && n.location.includes(district)) ||
+            (n.headline && n.headline.includes(district)) ||
+            (n.fullNews && n.fullNews.includes(district))
+        );
+
+        const filteredSec = document.getElementById("filtered-section");
+        document.getElementById("filtered-title").innerText = `📍 ${district} की खबरें (${matched.length})`;
+        const grid = document.getElementById("filtered-grid");
+        grid.innerHTML = "";
+
+        if (matched.length === 0) {
+            grid.innerHTML = `<p style="padding:15px; color:#64748b; background:var(--card-bg); border-radius:6px;">${district} की अभी कोई खबर प्रकाशित नहीं हुई है।</p>`;
+        } else {
+            matched.forEach(news => grid.appendChild(createNewsCard(news)));
+        }
+
+        filteredSec.style.display = "block";
+        filteredSec.scrollIntoView({ behavior: "smooth" });
+    });
+});
+
+// Toggle Search Icon Dropdown
+const searchToggleBtn = document.getElementById("searchToggleBtn");
+const searchDropdown = document.getElementById("searchDropdown");
+const closeSearchBtn = document.getElementById("closeSearchBtn");
+
+if (searchToggleBtn && searchDropdown) {
+    searchToggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        searchDropdown.classList.toggle("open");
+        if (searchDropdown.classList.contains("open")) {
+            document.getElementById("searchInput").focus();
+        }
+    });
+
+    closeSearchBtn.addEventListener("click", () => {
+        searchDropdown.classList.remove("open");
+        document.getElementById("searchInput").value = "";
+        document.getElementById("filtered-section").style.display = "none";
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!searchDropdown.contains(e.target) && !searchToggleBtn.contains(e.target)) {
+            searchDropdown.classList.remove("open");
+        }
+    });
+}
+
+// Live Search
+const searchInput = document.getElementById("searchInput");
+if (searchInput) {
+    searchInput.addEventListener("input", (e) => {
+        const term = e.target.value.trim().toLowerCase();
+        const filteredSec = document.getElementById("filtered-section");
+        if (!term) {
+            filteredSec.style.display = "none";
+            return;
+        }
+
+        const matched = allPublishedNews.filter(n =>
+            (n.headline && n.headline.toLowerCase().includes(term)) ||
+            (n.location && n.location.toLowerCase().includes(term)) ||
+            (n.fullNews && n.fullNews.toLowerCase().includes(term))
+        );
+
+        document.getElementById("filtered-title").innerText = `"${e.target.value}" की खोज (${matched.length})`;
+        const grid = document.getElementById("filtered-grid");
+        grid.innerHTML = "";
+        matched.forEach(news => grid.appendChild(createNewsCard(news)));
+        filteredSec.style.display = "block";
+    });
+}
+
+document.getElementById("reset-filter").addEventListener("click", (e) => {
+    e.preventDefault();
+    document.getElementById("filtered-section").style.display = "none";
+    if (activeDistrictBadge) activeDistrictBadge.style.display = "none";
+    document.querySelectorAll("#category-nav a").forEach(a => a.classList.remove("active"));
+    document.querySelectorAll("#district-filter-bar button").forEach(b => b.classList.remove("active"));
+    document.querySelector('#category-nav a[data-cat="ALL"]').classList.add("active");
+});
+
+loadNews();
+loadLiveAds();
