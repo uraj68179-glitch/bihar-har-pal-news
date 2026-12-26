@@ -19,18 +19,18 @@ let currentFontSize = 17.5;
 let heroSlideIndex = 0;
 let heroAutoTimer = null;
 
-// Live Hindi Date
+// Live Hindi Date (Auto Day + Date)
 const liveDateEl = document.getElementById("live-date");
 if (liveDateEl) {
     const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    liveDateEl.innerText = new Date().toLocaleDateString("hi-IN", options);
+    liveDateEl.innerText = "📅 " + new Date().toLocaleDateString("hi-IN", options);
 }
 
-// Dark Mode Toggle
+// Dark Mode Icon Toggle in Navbar
 const darkToggleBtn = document.getElementById("darkModeToggle");
 if (localStorage.getItem("bhp_dark_mode") === "true") {
     document.body.classList.add("dark-mode");
-    if (darkToggleBtn) darkToggleBtn.innerText = "☀️ लाइट मोड";
+    if (darkToggleBtn) darkToggleBtn.innerText = "☀️";
 }
 
 if (darkToggleBtn) {
@@ -38,7 +38,7 @@ if (darkToggleBtn) {
         document.body.classList.toggle("dark-mode");
         const isDark = document.body.classList.contains("dark-mode");
         localStorage.setItem("bhp_dark_mode", isDark);
-        darkToggleBtn.innerText = isDark ? "☀️ लाइट मोड" : "🌙 डार्क मोड";
+        darkToggleBtn.innerText = isDark ? "☀️" : "🌙";
     });
 }
 
@@ -288,7 +288,7 @@ async function loadNews() {
             .join("   •   ");
         document.getElementById("breaking-news-text").innerText = breakingText;
 
-        // Top 5 News Slider (Featured first, then latest)
+        // Top 5 News Slider
         const featuredPriority = allPublishedNews.filter(n => n.featuredNews);
         const otherNews = allPublishedNews.filter(n => !n.featuredNews);
         const topSlides = [...featuredPriority, ...otherNews].slice(0, 5);
