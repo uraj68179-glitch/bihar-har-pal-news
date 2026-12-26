@@ -1,1 +1,207 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Video News — Bihar Har Pal News</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Noto Sans Devanagari', Arial, sans-serif; }
+        body { background: #f1f5f9; color: #1e293b; padding: 20px; }
+        .container { max-width: 900px; margin: auto; }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a;
+            color: #fff;
+            padding: 14px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 5px solid #c40000;
+        }
+        .top-bar h1 { font-size: 20px; }
+        .back-btn {
+            background: #c40000;
+            color: #fff;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .card {
+            background: #fff;
+            padding: 22px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            margin-bottom: 24px;
+        }
+        .card h2 { font-size: 18px; margin-bottom: 14px; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+        input[type="text"], input[type="url"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus { border-color: #c40000; }
+        .submit-btn {
+            background: #c40000;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .submit-btn:hover { background: #8f0000; }
+        .video-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+        }
+        .video-info h4 { font-size: 15px; margin-bottom: 3px; }
+        .video-info small { color: #64748b; font-size: 12px; word-break: break-all; }
+        .delete-btn {
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .delete-btn:hover { background: #b91c1c; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <h1>🎥 Video News Manager</h1>
+            <a href="../index.html" class="back-btn">← वेबसाइट देखें</a>
+        </div>
 
+        <!-- Add Video Form -->
+        <div class="card">
+            <h2>नया यूट्यूब वीडियो जोड़ें</h2>
+            <form id="addVideoForm">
+                <div class="form-group">
+                    <label for="videoTitle">वीडियो का शीर्षक (Title)</label>
+                    <input type="text" id="videoTitle" placeholder="जैसे: पटना में आज की बड़ी खबर..." required>
+                </div>
+                <div class="form-group">
+                    <label for="youtubeUrl">YouTube लिंक (Watch / Shorts / youtu.be)</label>
+                    <input type="url" id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..." required>
+                </div>
+                <button type="submit" class="submit-btn" id="saveBtn">वीडियो प्रकाशित करें</button>
+            </form>
+        </div>
+
+        <!-- Existing Videos List -->
+        <div class="card">
+            <h2>प्रकाशित वीडियो सूची</h2>
+            <div id="videosList">लोड हो रहा है...</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAcZtid0O23fr5J1AySK6ptZfPveITMReU",
+            authDomain: "bihar-har-pal-news-52a25.firebaseapp.com",
+            projectId: "bihar-har-pal-news-52a25",
+            storageBucket: "bihar-har-pal-news-52a25.firebasestorage.app",
+            messagingSenderId: "25215359679",
+            appId: "1:25215359679:web:3c069cb8d7cdaa2e32040a"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const addVideoForm = document.getElementById("addVideoForm");
+        const videosList = document.getElementById("videosList");
+        const saveBtn = document.getElementById("saveBtn");
+
+        async function loadAdminVideos() {
+            try {
+                const q = query(collection(db, "videos"), orderBy("createdAt", "desc"));
+                const snap = await getDocs(q);
+
+                if (snap.empty) {
+                    videosList.innerHTML = `<p style="color:#64748b;">अभी कोई वीडियो नहीं जोड़ा गया है।</p>`;
+                    return;
+                }
+
+                videosList.innerHTML = "";
+                snap.forEach((docSnap) => {
+                    const vid = docSnap.data();
+                    const item = document.createElement("div");
+                    item.className = "video-list-item";
+                    item.innerHTML = `
+                        <div class="video-info">
+                            <h4>${vid.title}</h4>
+                            <small>${vid.youtubeUrl} • 📅 ${vid.date || ""}</small>
+                        </div>
+                        <button class="delete-btn" data-id="${docSnap.id}">हटाएं</button>
+                    `;
+                    item.querySelector(".delete-btn").addEventListener("click", async () => {
+                        if (confirm("क्या आप इस वीडियो को हटाना चाहते हैं?")) {
+                            await deleteDoc(doc(db, "videos", docSnap.id));
+                            loadAdminVideos();
+                        }
+                    });
+                    videosList.appendChild(item);
+                });
+            } catch (err) {
+                console.error(err);
+                videosList.innerHTML = `<p style="color:#ef4444;">वीडियो लोड करने में समस्या आई।</p>`;
+            }
+        }
+
+        addVideoForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            saveBtn.disabled = true;
+            saveBtn.innerText = "सेव हो रहा है...";
+
+            const title = document.getElementById("videoTitle").value.trim();
+            const youtubeUrl = document.getElementById("youtubeUrl").value.trim();
+            const dateStr = new Date().toLocaleDateString("hi-IN", { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+            try {
+                await addDoc(collection(db, "videos"), {
+                    title,
+                    youtubeUrl,
+                    date: dateStr,
+                    createdAt: serverTimestamp()
+                });
+                addVideoForm.reset();
+                alert("✅ वीडियो सफलतापूर्वक जुड़ गया!");
+                loadAdminVideos();
+            } catch (err) {
+                console.error(err);
+                alert("❌ वीडियो सेव करने में त्रुटि आई।");
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerText = "वीडियो प्रकाशित करें";
+            }
+        });
+
+        loadAdminVideos();
+    </script>
+</body>
+</html>
