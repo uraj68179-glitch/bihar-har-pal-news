@@ -367,7 +367,7 @@ a {
 }
 
 /* ==========================================
-   SLIM BREAKING NEWS TICKER + NEXT BADGE ANIMATION
+   SLIM BREAKING NEWS TICKER (SEAMLESS LOOP + NO BLANK SPACE)
 ========================================== */
 
 .breaking {
@@ -421,59 +421,53 @@ a {
 }
 
 .breaking-text {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     font-size: 12.5px;
     font-weight: 700;
     color: var(--text-main);
     white-space: nowrap;
-    padding-left: 100%;
     will-change: transform;
+}
+
+.breaking-item {
+    cursor: pointer;
+    padding: 0 4px;
+    transition: color 0.2s;
+}
+
+.breaking-item:hover {
+    color: var(--primary-red);
+    text-decoration: underline;
 }
 
 .breaking-marquee:hover .breaking-text {
     animation-play-state: paused !important;
 }
 
-@keyframes tickerSlide {
+@keyframes seamlessTicker {
     0% {
         transform: translateX(0);
     }
     100% {
-        transform: translateX(-100%);
+        transform: translateX(-50%);
     }
 }
 
 .next-break-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     background: linear-gradient(90deg, #c40000, #ea580c);
     color: #ffffff;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
-    letter-spacing: 0.6px;
-    padding: 3px 11px;
+    letter-spacing: 0.5px;
+    padding: 2px 9px;
+    margin: 0 18px;
     border-radius: 12px;
-    box-shadow: 0 0 10px rgba(196, 0, 0, 0.55);
-}
-
-@keyframes nextBadgePop {
-    0% {
-        opacity: 0;
-        transform: scale(0.8) translateX(-10px);
-    }
-    25% {
-        opacity: 1;
-        transform: scale(1.03) translateX(0);
-    }
-    80% {
-        opacity: 1;
-        transform: scale(1) translateX(0);
-    }
-    100% {
-        opacity: 0;
-        transform: scale(0.95) translateX(12px);
-    }
+    box-shadow: 0 0 8px rgba(196, 0, 0, 0.4);
+    flex-shrink: 0;
 }
 
 /* ==========================================
