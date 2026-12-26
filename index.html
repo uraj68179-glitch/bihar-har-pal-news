@@ -11,23 +11,7 @@
 </head>
 <body>
 
-    <!-- Top Utility Bar -->
-    <div class="top-bar">
-        <div class="container top-bar-flex">
-            <div class="top-left">
-                <span id="live-date">आज की ताज़ा खबरें</span>
-                <span class="dot-sep">•</span>
-                <span>📍 बिहार | मुजफ्फरपुर | पटना | नई दिल्ली</span>
-            </div>
-            <div class="top-right">
-                <button id="darkModeToggle" class="theme-btn" title="Dark / Light Mode">🌙 डार्क मोड</button>
-                <a href="#footer-contact" class="advertise-link">📢 विज्ञापन दें</a>
-                <a href="admin/login.html" class="admin-pill">🔐 रिपोर्टर लॉगिन</a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Clean Masthead Header (Full Sunrise Background) -->
+    <!-- Clean Masthead Header (Full Sunrise Background + Live Date) -->
     <header class="header">
         <div class="container header-content">
             <div class="brand">
@@ -38,12 +22,13 @@
                     <span class="live-badge">● LIVE HINDI NEWS PORTAL</span>
                     <h1>BIHAR HAR PAL NEWS</h1>
                     <p>बिहार की हर खबर, हर पल — सच के साथ</p>
+                    <div id="live-date" class="header-live-date">📅 शनिवार, 26 दिसंबर 2026</div>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Sticky Navigation + Sleek Search Icon -->
+    <!-- Sticky Navigation + Dark Mode & Search Icons -->
     <nav class="navbar">
         <div class="container nav-wrapper">
             <div class="nav-content" id="category-nav">
@@ -57,16 +42,19 @@
                 <a href="#" data-cat="मनोरंजन">मनोरंजन</a>
                 <a href="#" data-cat="टेक्नोलॉजी">टेक्नोलॉजी</a>
             </div>
-            <div class="nav-search">
-                <button id="searchToggleBtn" class="search-icon-btn" title="खबर खोजें" aria-label="Search">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                </button>
-                <div class="search-dropdown" id="searchDropdown">
-                    <input type="text" id="searchInput" placeholder="खबर या जिला खोजें...">
-                    <button id="closeSearchBtn" type="button" title="बंद करें">✕</button>
+            <div class="nav-actions">
+                <button id="darkModeToggle" class="nav-icon-btn" title="Dark / Light Mode" aria-label="Dark Mode">🌙</button>
+                <div class="nav-search">
+                    <button id="searchToggleBtn" class="search-icon-btn" title="खबर खोजें" aria-label="Search">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
+                    <div class="search-dropdown" id="searchDropdown">
+                        <input type="text" id="searchInput" placeholder="खबर या जिला खोजें...">
+                        <button id="closeSearchBtn" type="button" title="बंद करें">✕</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -155,7 +143,6 @@
 
         <!-- Hero Lead Auto-Slider + Latest Sidebar -->
         <section class="featured" id="home-featured-section">
-            <!-- Main Lead Story Slider -->
             <div class="hero-slider-wrapper">
                 <div class="hero-slides-track" id="featured-slider-track">
                     <article class="main-news hero-slide">
@@ -172,7 +159,6 @@
                 <div class="slider-dots" id="heroSliderDots"></div>
             </div>
 
-            <!-- Latest News Sidebar -->
             <aside class="latest">
                 <div class="section-title">
                     <h2>⚡ लेटेस्ट न्यूज़</h2>
@@ -193,11 +179,10 @@
             </div>
         </div>
 
-        <!-- Two-Column Layout: Left Category Grids + Right Sticky Ad & Trending Sidebar -->
+        <!-- Two-Column Layout -->
         <div class="portal-layout">
             <div class="portal-main-col">
 
-                <!-- Bihar News -->
                 <section class="news-section" id="bihar-section">
                     <div class="section-heading">
                         <h2>बिहार न्यूज़</h2>
@@ -206,7 +191,6 @@
                     <div class="news-grid two-col-grid" id="bihar-news-grid"></div>
                 </section>
 
-                <!-- Politics & India News -->
                 <section class="news-section" id="india-section">
                     <div class="section-heading">
                         <h2>भारत व राजनीति</h2>
@@ -215,7 +199,6 @@
                     <div class="news-grid two-col-grid" id="india-news-grid"></div>
                 </section>
 
-                <!-- World, Sports & Entertainment -->
                 <section class="news-section" id="world-section">
                     <div class="section-heading">
                         <h2>दुनिया, खेल व मनोरंजन</h2>
@@ -226,9 +209,7 @@
 
             </div>
 
-            <!-- Right Sticky Sidebar (Ads + Trending + Quick Links) -->
             <aside class="portal-side-col">
-                <!-- AD SLOT 3: Sidebar Square Ad (300x250) -->
                 <div class="ad-slot ad-square" id="ad-slot-sidebar-1">
                     <span class="ad-tag">विज्ञापन • 300×250</span>
                     <div class="ad-square-box">
@@ -238,7 +219,6 @@
                     </div>
                 </div>
 
-                <!-- Most Read / Trending News Widget -->
                 <div class="sidebar-widget">
                     <div class="widget-header">🔥 सबसे ज्यादा पढ़ी गई खबरें</div>
                     <div id="trending-news-list" class="trending-list">
@@ -246,7 +226,6 @@
                     </div>
                 </div>
 
-                <!-- Quick Category Box -->
                 <div class="sidebar-widget">
                     <div class="widget-header">📂 प्रमुख श्रेणियां</div>
                     <div class="tag-cloud" id="sidebar-tags">
@@ -261,7 +240,6 @@
                     </div>
                 </div>
 
-                <!-- AD SLOT 4: Sticky Vertical Ad (300x600) -->
                 <div class="ad-slot ad-vertical sticky-ad" id="ad-slot-sidebar-2">
                     <span class="ad-tag">विज्ञापन • 300×400</span>
                     <div class="ad-square-box tall">
@@ -291,7 +269,6 @@
             </div>
             <img id="modalImage" class="modal-img" src="" alt="" style="display:none;">
 
-            <!-- AD SLOT 5: In-Article Reader Banner -->
             <div class="ad-slot ad-in-article" id="ad-slot-article">
                 <span class="ad-tag">विज्ञापन</span>
                 <div class="ad-box-inner">
