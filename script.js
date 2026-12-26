@@ -280,47 +280,37 @@ async function loadNews() {
             return;
         }
 
-        // Breaking News: 1st Latest -> 2nd Latest -> Baaki Saari Purani News (Ek-ek karke)
+        // Breaking News: Continuous seamless ticker (no blank space, no \n)
         const sourceBreaking = allPublishedNews;
-
         const breakingEl = document.getElementById("breaking-news-text");
+
         if (breakingEl && sourceBreaking.length > 0) {
-            let currentBreakIdx = 0;
+            const singlePassHtml = sourceBreaking.map((newsItem, idx) => {
+                const cleanHeadline = (newsItem.headline || "").replace(/\s*\n+\s*/g, " ").trim();
+                const badge = `<span class="next-break-badge">⚡ NEXT BREAKING NEWS</span>`;
+                const headlineHtml = `<span class="breaking-item" data-news-id="${newsItem.id}">${cleanHeadline}</span>`;
+                return idx === 0 ? headlineHtml : `${badge}${headlineHtml}`;
+            }).join("");
 
-            function playNextBreaking() {
-                const newsItem = sourceBreaking[currentBreakIdx];
-                const newsNumber = currentBreakIdx + 1;
-                const totalNews = sourceBreaking.length;
+            const separatorBadge = `<span class="next-break-badge">⚡ NEXT BREAKING NEWS</span>`;
+            breakingEl.innerHTML = singlePassHtml + separatorBadge + singlePassHtml + separatorBadge;
 
-                // 1. Pehle "NEXT BREAKING NEWS" animation flash badge
-                breakingEl.style.animation = "none";
-                void breakingEl.offsetWidth;
+            breakingEl.querySelectorAll(".breaking-item").forEach(span => {
+                span.addEventListener("click", () => {
+                    const id = span.getAttribute("data-news-id");
+                    const target = allPublishedNews.find(n => n.id === id);
+                    if (target) openNewsModal(target);
+                });
+            });
 
-                breakingEl.innerHTML = `<span class="next-break-badge">⚡ NEXT BREAKING NEWS (${newsNumber}/${totalNews})</span>`;
-                breakingEl.style.cursor = "default";
-                breakingEl.onclick = null;
-                breakingEl.style.paddingLeft = "12px";
-                breakingEl.style.animation = "nextBadgePop 1.4s ease forwards";
+            // Thoda fast & balanced dynamic speed
+            const totalChars = sourceBreaking.reduce((sum, n) => sum + (n.headline || "").length, 0);
+            const durationSec = Math.max(12, Math.round(totalChars * 0.14));
 
-                // 2. 1.4 second baad poori headline right se left slide karegi
-                setTimeout(() => {
-                    breakingEl.style.animation = "none";
-                    void breakingEl.offsetWidth;
-
-                    breakingEl.innerText = newsItem.headline;
-                    breakingEl.style.cursor = "pointer";
-                    breakingEl.style.paddingLeft = "100%";
-                    breakingEl.onclick = () => openNewsModal(newsItem);
-                    breakingEl.style.animation = "tickerSlide 12s linear forwards";
-
-                    breakingEl.onanimationend = () => {
-                        currentBreakIdx = (currentBreakIdx + 1) % sourceBreaking.length;
-                        playNextBreaking();
-                    };
-                }, 1400);
-            }
-
-            playNextBreaking();
+            breakingEl.style.animation = "none";
+            void breakingEl.offsetWidth;
+            breakingEl.style.paddingLeft = "0";
+            breakingEl.style.animation = `seamlessTicker ${durationSec}s linear infinite`;
         }
 
         // Top 5 News Slider
