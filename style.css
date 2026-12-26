@@ -367,7 +367,7 @@ a {
 }
 
 /* ==========================================
-   SLIM BREAKING NEWS TICKER (LEFT-TO-RIGHT + FADE EDGE + BLINK BADGE)
+   SLIM BREAKING NEWS TICKER (RIGHT-TO-LEFT + FADE EDGE + BLINK BADGE)
 ========================================== */
 
 .breaking {
@@ -449,10 +449,10 @@ a {
 
 @keyframes seamlessTicker {
     0% {
-        transform: translateX(-50%);
+        transform: translateX(0);
     }
     100% {
-        transform: translateX(0);
+        transform: translateX(-50%);
     }
 }
 
