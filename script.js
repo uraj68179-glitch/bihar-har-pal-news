@@ -96,7 +96,38 @@ async function openNewsModal(news) {
 
     document.getElementById("modalCategory").innerText = news.category || "समाचार";
     document.getElementById("modalHeadline").innerText = news.headline;
-    document.getElementById("modalMeta").innerText = `📍 ${news.location \vert{}\vert{} "बिहार"}  \vert{}  📅 ${news.date || ""}  |  👁️ ${updatedViews} बार पढ़ा गया`;  const modalImg = document.getElementById("modalImage"); if (news.imageUrl) { modalImg.src = news.imageUrl; modalImg.style.display = "block"; } else { modalImg.style.display = "none"; }  document.getElementById("modalFullNews").innerText = news.fullNews; document.getElementById("newsModal").style.display = "block";  try { await updateDoc(doc(db, "news", news.id), { views: increment(1) }); } catch (e) { console.warn("View count update skipped:", e.message); } }  function closeNewsModal() { document.getElementById("newsModal").style.display = "none"; window.history.replaceState({}, "", window.location.pathname); }  document.getElementById("whatsappShareBtn").addEventListener("click", () => { if (!currentOpenNews) return; const directLink = getDirectNewsUrl(currentOpenNews.id); const text = `📰 *${currentOpenNews.headline}*\n\nपूरी खबर पढ़ें Bihar Har Pal News पर:\n${directLink}`; window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+    document.getElementById("modalMeta").innerText = `📍 ${news.location || "बिहार"}  |  📅 ${news.date || ""}  |  👁️ ${updatedViews} बार पढ़ा गया`;
+
+    const modalImg = document.getElementById("modalImage");
+    if (news.imageUrl) {
+        modalImg.src = news.imageUrl;
+        modalImg.style.display = "block";
+    } else {
+        modalImg.style.display = "none";
+    }
+
+    document.getElementById("modalFullNews").innerText = news.fullNews;
+    document.getElementById("newsModal").style.display = "block";
+
+    try {
+        await updateDoc(doc(db, "news", news.id), {
+            views: increment(1)
+        });
+    } catch (e) {
+        console.warn("View count update skipped:", e.message);
+    }
+}
+
+function closeNewsModal() {
+    document.getElementById("newsModal").style.display = "none";
+    window.history.replaceState({}, "", window.location.pathname);
+}
+
+document.getElementById("whatsappShareBtn").addEventListener("click", () => {
+    if (!currentOpenNews) return;
+    const directLink = getDirectNewsUrl(currentOpenNews.id);
+    const text = `📰 *${currentOpenNews.headline}*\n\nपूरी खबर पढ़ें Bihar Har Pal News पर:\n${directLink}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
 });
 
 document.getElementById("copyLinkBtn").addEventListener("click", () => {
@@ -116,7 +147,8 @@ function createNewsCard(news) {
     card.className = "news-card";
 
     const imageHtml = news.imageUrl
-        ? `<img src="${news.imageUrl}" alt="${news.headline}" loading="lazy">` : `${news.category || "NEWS"}`;
+        ? `<img src="${news.imageUrl}" alt="${news.headline}" loading="lazy">`
+        : `${news.category || "NEWS"}`;
 
     card.innerHTML = `
         <div class="card-image">${imageHtml}</div>
@@ -158,4 +190,344 @@ function initHeroSlider(slidesList) {
                 <span class="category">${news.category || "बिहार"}</span>
                 <h2>${news.headline}</h2>
                 <p>${news.shortDescription || news.fullNews.substring(0, 145) + "..."}</p>
-                <span class="date">📍 ${news.location \vert{}\vert{} "बिहार"}  •  📅 ${news.date || ""}  •  👁
+                <span class="date">📍 ${news.location || "बिहार"}  •  📅 ${news.date || ""}  •  👁️ ${news.views || 0} बार पढ़ा गया</span>
+            </div>
+        `;
+        slide.addEventListener("click", () => openNewsModal(news));
+        track.appendChild(slide);
+
+        const dot = document.createElement("button");
+        dot.className = "slider-dot" + (idx === 0 ? " active" : "");
+        dot.setAttribute("aria-label", `Slide ${idx + 1}`);
+        dot.addEventListener("click", (e) => {
+            e.stopPropagation();
+            goToSlide(idx);
+        });
+        dotsContainer.appendChild(dot);
+    });
+
+    function goToSlide(index) {
+        const total = slidesList.length;
+        heroSlideIndex = (index + total) % total;
+        track.style.transform = `translateX(-${heroSlideIndex * 100}%)`;
+        dotsContainer.querySelectorAll(".slider-dot").forEach((d, i) => {
+            d.classList.toggle("active", i === heroSlideIndex);
+        });
+    }
+
+    function startAutoSlide() {
+        clearInterval(heroAutoTimer);
+        if (slidesList.length > 1) {
+            heroAutoTimer = setInterval(() => goToSlide(heroSlideIndex + 1), 4000);
+        }
+    }
+
+    prevBtn.onclick = (e) => {
+        e.stopPropagation();
+        goToSlide(heroSlideIndex - 1);
+        startAutoSlide();
+    };
+
+    nextBtn.onclick = (e) => {
+        e.stopPropagation();
+        goToSlide(heroSlideIndex + 1);
+        startAutoSlide();
+    };
+
+    const wrapper = track.parentElement;
+    wrapper.addEventListener("mouseenter", () => clearInterval(heroAutoTimer));
+    wrapper.addEventListener("mouseleave", startAutoSlide);
+
+    startAutoSlide();
+}
+
+function renderTrendingSidebar() {
+    const trendEl = document.getElementById("trending-news-list");
+    if (!trendEl) return;
+
+    const sortedByViews = [...allPublishedNews]
+        .sort((a, b) => (b.views || 0) - (a.views || 0))
+        .slice(0, 5);
+
+    trendEl.innerHTML = "";
+    sortedByViews.forEach((news, index) => {
+        const div = document.createElement("div");
+        div.className = "trending-item";
+        div.innerHTML = `
+            <span class="trend-rank">${index + 1}</span>
+            <div>
+                <h4>${news.headline}</h4>
+                <small>📍 ${news.location || news.category} • 👁️ ${news.views || 0} views</small>
+            </div>
+        `;
+        div.addEventListener("click", () => openNewsModal(news));
+        trendEl.appendChild(div);
+    });
+}
+
+async function loadNews() {
+    try {
+        const q = query(collection(db, "news"), orderBy("createdAt", "desc"));
+        const querySnapshot = await getDocs(q);
+
+        allPublishedNews = [];
+        querySnapshot.forEach((docSnap) => {
+            allPublishedNews.push({ id: docSnap.id, views: 0, ...docSnap.data() });
+        });
+
+        if (allPublishedNews.length === 0) {
+            document.getElementById("breaking-news-text").innerText = "अभी कोई खबर उपलब्ध नहीं है।";
+            return;
+        }
+
+        // Breaking News: 1st Latest -> 2nd Latest -> Baaki Saari Purani News (Ek-ek karke)
+        const sourceBreaking = allPublishedNews;
+
+        const breakingEl = document.getElementById("breaking-news-text");
+        if (breakingEl && sourceBreaking.length > 0) {
+            let currentBreakIdx = 0;
+
+            function playNextBreaking() {
+                const newsItem = sourceBreaking[currentBreakIdx];
+                const newsNumber = currentBreakIdx + 1;
+                const totalNews = sourceBreaking.length;
+
+                // 1. Pehle "NEXT BREAKING NEWS" animation flash badge
+                breakingEl.style.animation = "none";
+                void breakingEl.offsetWidth;
+
+                breakingEl.innerHTML = `<span class="next-break-badge">⚡ NEXT BREAKING NEWS (${newsNumber}/${totalNews})</span>`;
+                breakingEl.style.cursor = "default";
+                breakingEl.onclick = null;
+                breakingEl.style.paddingLeft = "12px";
+                breakingEl.style.animation = "nextBadgePop 1.4s ease forwards";
+
+                // 2. 1.4 second baad poori headline right se left slide karegi
+                setTimeout(() => {
+                    breakingEl.style.animation = "none";
+                    void breakingEl.offsetWidth;
+
+                    breakingEl.innerText = newsItem.headline;
+                    breakingEl.style.cursor = "pointer";
+                    breakingEl.style.paddingLeft = "100%";
+                    breakingEl.onclick = () => openNewsModal(newsItem);
+                    breakingEl.style.animation = "tickerSlide 12s linear forwards";
+
+                    breakingEl.onanimationend = () => {
+                        currentBreakIdx = (currentBreakIdx + 1) % sourceBreaking.length;
+                        playNextBreaking();
+                    };
+                }, 1400);
+            }
+
+            playNextBreaking();
+        }
+
+        // Top 5 News Slider
+        const featuredPriority = allPublishedNews.filter(n => n.featuredNews);
+        const otherNews = allPublishedNews.filter(n => !n.featuredNews);
+        const topSlides = [...featuredPriority, ...otherNews].slice(0, 5);
+        initHeroSlider(topSlides);
+
+        const latestListEl = document.getElementById("latest-news-list");
+        latestListEl.innerHTML = "";
+        allPublishedNews.slice(0, 5).forEach(news => {
+            const item = document.createElement("article");
+            item.className = "latest-item";
+            const thumbHtml = news.imageUrl
+                ? `<img class="latest-thumb" src="${news.imageUrl}" alt="">`
+                : `<div class="latest-thumb" style="display:flex;align-items:center;justify-content:center;font-weight:bold;color:#64748b;font-size:11px;">NEWS</div>`;
+
+            item.innerHTML = `
+                ${thumbHtml}
+                <div class="latest-info">
+                    <span>${news.category}</span>
+                    <h3>${news.headline}</h3>
+                    <small>📅 ${news.date || ""} • 👁️ ${news.views || 0}</small>
+                </div>
+            `;
+            item.addEventListener("click", () => openNewsModal(news));
+            latestListEl.appendChild(item);
+        });
+
+        renderMultiCategoryGrid(["बिहार"], "bihar-news-grid", 4);
+        renderMultiCategoryGrid(["भारत", "राजनीति", "बिजनेस"], "india-news-grid", 4);
+        renderMultiCategoryGrid(["दुनिया", "खेल", "मनोरंजन", "टेक्नोलॉजी"], "world-news-grid", 4);
+        renderTrendingSidebar();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const sharedNewsId = urlParams.get("news");
+        if (sharedNewsId) {
+            const targetNews = allPublishedNews.find(n => n.id === sharedNewsId);
+            if (targetNews) openNewsModal(targetNews);
+        }
+
+    } catch (error) {
+        console.error("Error loading news:", error);
+    }
+}
+
+function renderMultiCategoryGrid(categoriesArray, gridId, limitCount) {
+    const grid = document.getElementById(gridId);
+    if (!grid) return;
+
+    const catNews = allPublishedNews.filter(n => categoriesArray.includes(n.category));
+    grid.innerHTML = "";
+
+    if (catNews.length === 0) {
+        grid.innerHTML = `<p style="color:#64748b; padding:12px; background:var(--card-bg); border-radius:6px;">इस श्रेणी में अभी कोई खबर नहीं है।</p>`;
+        return;
+    }
+
+    catNews.slice(0, limitCount).forEach(news => {
+        grid.appendChild(createNewsCard(news));
+    });
+}
+
+// Category Filter
+document.querySelectorAll("#category-nav a, [data-cat-link]").forEach(link => {
+    link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const selectedCat = link.getAttribute("data-cat") || link.getAttribute("data-cat-link");
+
+        document.querySelectorAll("#category-nav a").forEach(a => a.classList.remove("active"));
+        document.querySelectorAll("#district-filter-bar button").forEach(b => b.classList.remove("active"));
+        if (activeDistrictBadge) activeDistrictBadge.style.display = "none";
+        const matchingNav = document.querySelector(`#category-nav a[data-cat="${selectedCat}"]`);
+        if (matchingNav) matchingNav.classList.add("active");
+
+        const filteredSec = document.getElementById("filtered-section");
+        if (selectedCat === "ALL") {
+            filteredSec.style.display = "none";
+            return;
+        }
+
+        const matched = allPublishedNews.filter(n => n.category === selectedCat);
+        document.getElementById("filtered-title").innerText = `${selectedCat} की खबरें (${matched.length})`;
+        const grid = document.getElementById("filtered-grid");
+        grid.innerHTML = "";
+
+        if (matched.length === 0) {
+            grid.innerHTML = `<p style="padding:15px; color:#64748b; background:var(--card-bg); border-radius:6px;">${selectedCat} श्रेणी में अभी कोई खबर प्रकाशित नहीं हुई है।</p>`;
+        } else {
+            matched.forEach(news => grid.appendChild(createNewsCard(news)));
+        }
+
+        filteredSec.style.display = "block";
+        filteredSec.scrollIntoView({ behavior: "smooth" });
+    });
+});
+
+// Bihar 38 Districts Collapsible Toggle & Filter
+const districtToggleBtn = document.getElementById("districtToggleBtn");
+const districtDropdownPanel = document.getElementById("districtDropdownPanel");
+const districtArrow = document.getElementById("districtArrow");
+const activeDistrictBadge = document.getElementById("activeDistrictBadge");
+
+if (districtToggleBtn && districtDropdownPanel) {
+    districtToggleBtn.addEventListener("click", () => {
+        const isOpen = districtDropdownPanel.classList.toggle("open");
+        districtToggleBtn.classList.toggle("open", isOpen);
+        if (districtArrow) districtArrow.innerText = isOpen ? "▴" : "▾";
+    });
+}
+
+document.querySelectorAll("#district-filter-bar button").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const district = btn.getAttribute("data-dist");
+        document.querySelectorAll("#district-filter-bar button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        if (districtDropdownPanel) districtDropdownPanel.classList.remove("open");
+        if (districtToggleBtn) districtToggleBtn.classList.remove("open");
+        if (districtArrow) districtArrow.innerText = "▾";
+        if (activeDistrictBadge) {
+            activeDistrictBadge.style.display = "inline-block";
+            activeDistrictBadge.innerText = `चयनित जिला: ${district}`;
+        }
+
+        const matched = allPublishedNews.filter(n =>
+            (n.location && n.location.includes(district)) ||
+            (n.headline && n.headline.includes(district)) ||
+            (n.fullNews && n.fullNews.includes(district))
+        );
+
+        const filteredSec = document.getElementById("filtered-section");
+        document.getElementById("filtered-title").innerText = `📍 ${district} की खबरें (${matched.length})`;
+        const grid = document.getElementById("filtered-grid");
+        grid.innerHTML = "";
+
+        if (matched.length === 0) {
+            grid.innerHTML = `<p style="padding:15px; color:#64748b; background:var(--card-bg); border-radius:6px;">${district} की अभी कोई खबर प्रकाशित नहीं हुई है।</p>`;
+        } else {
+            matched.forEach(news => grid.appendChild(createNewsCard(news)));
+        }
+
+        filteredSec.style.display = "block";
+        filteredSec.scrollIntoView({ behavior: "smooth" });
+    });
+});
+
+// Toggle Search Icon Dropdown
+const searchToggleBtn = document.getElementById("searchToggleBtn");
+const searchDropdown = document.getElementById("searchDropdown");
+const closeSearchBtn = document.getElementById("closeSearchBtn");
+
+if (searchToggleBtn && searchDropdown) {
+    searchToggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        searchDropdown.classList.toggle("open");
+        if (searchDropdown.classList.contains("open")) {
+            document.getElementById("searchInput").focus();
+        }
+    });
+
+    closeSearchBtn.addEventListener("click", () => {
+        searchDropdown.classList.remove("open");
+        document.getElementById("searchInput").value = "";
+        document.getElementById("filtered-section").style.display = "none";
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!searchDropdown.contains(e.target) && !searchToggleBtn.contains(e.target)) {
+            searchDropdown.classList.remove("open");
+        }
+    });
+}
+
+// Live Search
+const searchInput = document.getElementById("searchInput");
+if (searchInput) {
+    searchInput.addEventListener("input", (e) => {
+        const term = e.target.value.trim().toLowerCase();
+        const filteredSec = document.getElementById("filtered-section");
+        if (!term) {
+            filteredSec.style.display = "none";
+            return;
+        }
+
+        const matched = allPublishedNews.filter(n =>
+            (n.headline && n.headline.toLowerCase().includes(term)) ||
+            (n.location && n.location.toLowerCase().includes(term)) ||
+            (n.fullNews && n.fullNews.toLowerCase().includes(term))
+        );
+
+        document.getElementById("filtered-title").innerText = `"${e.target.value}" की खोज (${matched.length})`;
+        const grid = document.getElementById("filtered-grid");
+        grid.innerHTML = "";
+        matched.forEach(news => grid.appendChild(createNewsCard(news)));
+        filteredSec.style.display = "block";
+    });
+}
+
+document.getElementById("reset-filter").addEventListener("click", (e) => {
+    e.preventDefault();
+    document.getElementById("filtered-section").style.display = "none";
+    if (activeDistrictBadge) activeDistrictBadge.style.display = "none";
+    document.querySelectorAll("#category-nav a").forEach(a => a.classList.remove("active"));
+    document.querySelectorAll("#district-filter-bar button").forEach(b => b.classList.remove("active"));
+    document.querySelector('#category-nav a[data-cat="ALL"]').classList.add("active");
+});
+
+loadNews();
+loadLiveAds();
