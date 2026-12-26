@@ -280,16 +280,31 @@ async function loadNews() {
             return;
         }
 
-        // Breaking News: Pehle saari ticked news, plus latest news agar 4 se kam hon (total up to 5)
+        // Breaking News: Poori headline bina kate, ek-ek karke slide karegi
         const breakingList = allPublishedNews.filter(n => n.breakingNews);
-        const sourceBreaking = breakingList.length >= 4
-            ? breakingList
-            : [...breakingList, ...allPublishedNews.filter(n => !n.breakingNews)].slice(0, 5);
+        const sourceBreaking = breakingList.length > 0 ? breakingList : allPublishedNews.slice(0, 5);
 
-        const breakingText = sourceBreaking
-            .map(n => n.headline.length > 45 ? n.headline.substring(0, 42) + "..." : n.headline)
-            .join("   •   ");
-        document.getElementById("breaking-news-text").innerText = breakingText;
+        const breakingEl = document.getElementById("breaking-news-text");
+        if (breakingEl && sourceBreaking.length > 0) {
+            let currentBreakIdx = 0;
+
+            function showNextBreakingHeadline() {
+                const newsItem = sourceBreaking[currentBreakIdx];
+                breakingEl.innerText = newsItem.headline;
+                breakingEl.style.cursor = "pointer";
+                breakingEl.onclick = () => openNewsModal(newsItem);
+
+                // Reset animation so it starts cleanly from the right edge
+                breakingEl.style.animation = "none";
+                void breakingEl.offsetWidth;
+                breakingEl.style.animation = "tickerSlide 12s linear forwards";
+
+                currentBreakIdx = (currentBreakIdx + 1) % sourceBreaking.length;
+            }
+
+            breakingEl.onanimationend = showNextBreakingHeadline;
+            showNextBreakingHeadline();
+        }
 
         // Top 5 News Slider
         const featuredPriority = allPublishedNews.filter(n => n.featuredNews);
