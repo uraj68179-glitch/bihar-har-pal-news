@@ -611,10 +611,29 @@ async function loadEPapers() {
     }
 }
 
-// Direct WhatsApp Share Button
+// Floating WhatsApp Popup Toggle & Share
 const waFloatBtn = document.getElementById("waFloatBtn");
-if (waFloatBtn) {
-    waFloatBtn.addEventListener("click", () => {
+const waPopupMenu = document.getElementById("waPopupMenu");
+const waTooltip = document.getElementById("waTooltip");
+const waShareSiteBtn = document.getElementById("waShareSiteBtn");
+
+if (waFloatBtn && waPopupMenu) {
+    waFloatBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        waPopupMenu.classList.toggle("open");
+        if (waTooltip) waTooltip.style.display = "none";
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!waPopupMenu.contains(e.target) && !waFloatBtn.contains(e.target)) {
+            waPopupMenu.classList.remove("open");
+        }
+    });
+}
+
+if (waShareSiteBtn) {
+    waShareSiteBtn.addEventListener("click", (e) => {
+        e.preventDefault();
         const shareText = `📰 *Bihar Har Pal News* — बिहार की हर खबर, हर पल — सच के साथ\n\nयहाँ पढ़ें ताज़ा खबरें:\n${window.location.href}`;
         window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank");
     });
