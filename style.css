@@ -1335,6 +1335,87 @@ main.container {
 }
 
 /* ==========================================
+   FLOATING WHATSAPP BUTTON & SHARE MENU
+========================================== */
+
+.wa-float-container {
+    position: fixed;
+    bottom: 22px;
+    right: 20px;
+    z-index: 9990;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.wa-tooltip {
+    background: #ffffff;
+    color: #0f172a;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    border: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.wa-float-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #25D366;
+    border: 3px solid #ffffff;
+    box-shadow: 0 6px 18px rgba(37, 211, 102, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wa-float-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 8px 22px rgba(37, 211, 102, 0.6);
+}
+
+.wa-popup-menu {
+    display: none;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    overflow: hidden;
+    min-width: 220px;
+    margin-bottom: 4px;
+}
+
+.wa-popup-menu.open {
+    display: flex;
+}
+
+.wa-popup-item {
+    padding: 12px 15px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1e293b;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.2s;
+    text-decoration: none;
+}
+
+.wa-popup-item:last-child {
+    border-bottom: none;
+}
+
+.wa-popup-item:hover {
+    background: #f0fdf4;
+    color: #15803d;
+}
+
+/* ==========================================
    MOBILE & TABLET RESPONSIVE
 ========================================== */
 
