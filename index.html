@@ -132,4 +132,204 @@
         </section>
 
         <!-- Featured Slider + Latest Sidebar -->
-        <section class
+        <section class="featured">
+            <div class="hero-slider-wrapper">
+                <div class="hero-slides-track" id="featured-slider-track">
+                    <article class="main-news hero-slide">
+                        <div class="news-image">मुख्य खबर लोड हो रही है...</div>
+                    </article>
+                </div>
+                <button class="slider-arrow prev" id="heroPrevBtn" aria-label="Previous Slide">‹</button>
+                <button class="slider-arrow next" id="heroNextBtn" aria-label="Next Slide">›</button>
+                <div class="slider-dots" id="heroSliderDots"></div>
+            </div>
+
+            <aside class="latest">
+                <div class="section-title">
+                    <h2>⚡ लेटेस्ट न्यूज़</h2>
+                    <span>ताज़ा अपडेट</span>
+                </div>
+                <div id="latest-news-list">
+                    <p style="padding:15px; color:#64748b;">खबरें लोड हो रही हैं...</p>
+                </div>
+            </aside>
+        </section>
+
+        <!-- Wide Banner Ad Slot 1 -->
+        <div class="ad-slot ad-banner-wide" id="ad-top-banner">
+            <span class="ad-tag">विज्ञापन</span>
+            <div class="ad-box-inner">
+                <strong>आपका विज्ञापन यहाँ हो सकता है</strong>
+                <small>संपर्क करें — Bihar Har Pal News</small>
+            </div>
+        </div>
+
+        <!-- Two-Column Portal Layout -->
+        <div class="portal-layout">
+            <div class="portal-main">
+                <!-- Bihar Section -->
+                <section class="news-section">
+                    <div class="section-heading">
+                        <h2>बिहार की खबरें</h2>
+                        <a href="#" data-cat-link="बिहार">सभी देखें →</a>
+                    </div>
+                    <div class="news-grid two-col-grid" id="bihar-news-grid"></div>
+                </section>
+
+                <!-- India / Politics / Business Section -->
+                <section class="news-section">
+                    <div class="section-heading">
+                        <h2>भारत, राजनीति और बिजनेस</h2>
+                        <a href="#" data-cat-link="भारत">सभी देखें →</a>
+                    </div>
+                    <div class="news-grid two-col-grid" id="india-news-grid"></div>
+                </section>
+
+                <!-- World / Sports / Entertainment / Tech Section -->
+                <section class="news-section">
+                    <div class="section-heading">
+                        <h2>दुनिया, खेल, मनोरंजन और टेक</h2>
+                        <a href="#" data-cat-link="दुनिया">सभी देखें →</a>
+                    </div>
+                    <div class="news-grid two-col-grid" id="world-news-grid"></div>
+                </section>
+            </div>
+
+            <!-- Right Sidebar -->
+            <aside class="portal-sidebar">
+                <div class="ad-slot ad-square" id="ad-sidebar-square">
+                    <span class="ad-tag">विज्ञापन</span>
+                    <div class="ad-square-box">
+                        <h4>प्रचार एवं विज्ञापन</h4>
+                        <p>Bihar Har Pal News के साथ अपने व्यवसाय को लाखों पाठकों तक पहुँचाएँ।</p>
+                        <span class="ad-cta-btn">संपर्क करें</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-widget">
+                    <h3 class="widget-header">🔥 सबसे ज़्यादा पढ़ी गईं</h3>
+                    <div id="trending-news-list"></div>
+                </div>
+
+                <div class="sidebar-widget">
+                    <h3 class="widget-header">श्रेणियाँ</h3>
+                    <div class="tag-cloud">
+                        <button data-cat-link="बिहार">बिहार</button>
+                        <button data-cat-link="भारत">भारत</button>
+                        <button data-cat-link="राजनीति">राजनीति</button>
+                        <button data-cat-link="खेल">खेल</button>
+                        <button data-cat-link="बिजनेस">बिजनेस</button>
+                        <button data-cat-link="मनोरंजन">मनोरंजन</button>
+                        <button data-cat-link="टेक्नोलॉजी">टेक्नोलॉजी</button>
+                    </div>
+                </div>
+
+                <div class="ad-slot ad-vertical sticky-ad" id="ad-sidebar-vertical">
+                    <span class="ad-tag">विज्ञापन</span>
+                    <div class="ad-square-box">
+                        <h4>बैनर विज्ञापन</h4>
+                        <p>यहाँ आपका ब्रांड चमक सकता है।</p>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- E-Paper Section -->
+        <section class="news-section" id="epaper-section">
+            <div class="section-heading">
+                <h2>📰 आज का ई-पेपर (E-Paper)</h2>
+            </div>
+            <div class="epaper-grid" id="epaper-grid">
+                <p style="color:#64748b; padding:12px;">ई-पेपर लोड हो रहा है...</p>
+            </div>
+        </section>
+
+        <!-- Video News Gallery Section -->
+        <section class="news-section" id="video-news-section">
+            <div class="section-heading">
+                <h2>🎥 वीडियो न्यूज़ (Video Gallery)</h2>
+            </div>
+            <div class="video-grid" id="video-news-grid">
+                <p style="color:#64748b; padding:12px;">वीडियो लोड हो रहे हैं...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Full News Reader Modal -->
+    <div id="newsModal" class="news-modal">
+        <div class="news-modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <span class="category" id="modalCategory">समाचार</span>
+            <h1 id="modalHeadline"></h1>
+            <div class="modal-meta-bar">
+                <p id="modalMeta"></p>
+                <div class="share-buttons">
+                    <button class="share-btn font-ctrl" id="fontDecreaseBtn" title="अक्षर छोटा करें">A-</button>
+                    <button class="share-btn font-ctrl" id="fontIncreaseBtn" title="अक्षर बड़ा करें">A+</button>
+                    <button class="share-btn wa" id="whatsappShareBtn">WhatsApp</button>
+                    <button class="share-btn copy" id="copyLinkBtn">लिंक कॉपी</button>
+                </div>
+            </div>
+            <img id="modalImage" class="modal-img" src="" alt="" style="display:none;">
+            <div id="modalFullNews" class="modal-body-text"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div>
+                <div class="footer-brand">
+                    <img src="images/logo.png" alt="Logo" onerror="this.style.display='none'">
+                    <div>
+                        <h2>BIHAR HAR PAL NEWS</h2>
+                        <span>बिहार की हर खबर, हर पल — सच के साथ</span>
+                    </div>
+                </div>
+                <p>बिहार और देश-दुनिया की ताज़ा, विश्वसनीय और निष्पक्ष खबरें सबसे पहले।</p>
+            </div>
+            <div>
+                <h3>मुख्य श्रेणियाँ</h3>
+                <ul>
+                    <li><a href="#" data-cat-link="बिहार">बिहार</a></li>
+                    <li><a href="#" data-cat-link="भारत">भारत</a></li>
+                    <li><a href="#" data-cat-link="राजनीति">राजनीति</a></li>
+                    <li><a href="#" data-cat-link="खेल">खेल</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3>एडमिन पैनल</h3>
+                <p>खबरें, विज्ञापन, ई-पेपर और वीडियो प्रकाशित करने के लिए:</p>
+                <a href="admin/" class="footer-admin-btn">🔐 Admin Login</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 Bihar Har Pal News. सर्वाधिकार सुरक्षित।
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Button (Bottom Right) -->
+    <div class="wa-float-container" id="waFloatContainer">
+        <!-- Options Popup (Click karne par khulega) -->
+        <div class="wa-popup-menu" id="waPopupMenu">
+            <a href="https://wa.me/919546147777?text=Namaste%20Bihar%20Har%20Pal%20News%2C%20mujhe%20ek%20khabar%2Fjaankari%20share%20karni%20hai." target="_blank" rel="noopener noreferrer" class="wa-popup-item">
+                💬 9546147777 par bhejein
+            </a>
+            <a href="#" id="waShareSiteBtn" class="wa-popup-item">
+                ↗️ Kisi aur ko share karein
+            </a>
+        </div>
+
+        <!-- Text Bubble + Round Icon -->
+        <div class="wa-tooltip" id="waTooltip">Khbar bhejein ya share karein!</div>
+        <button class="wa-float-btn" id="waFloatBtn" aria-label="WhatsApp Options">
+            <svg viewBox="0 0 32 32" width="30" height="30" fill="#ffffff">
+                <path d="M16.004 0h-.008C7.174 0 0 7.176 0 16c0 3.5 1.128 6.744 3.046 9.378l-1.994 5.944 6.15-1.966C9.754 31.028 12.768 32 16.004 32 24.826 32 32 24.822 32 16S24.826 0 16.004 0zm9.31 22.594c-.39 1.1-1.932 2.012-3.166 2.278-.846.18-1.95.324-5.67-1.216-4.762-1.972-7.826-6.81-8.064-7.124-.228-.314-1.922-2.56-1.922-4.882s1.216-3.464 1.648-3.938c.432-.472.944-.592 1.258-.592.314 0 .628.002.904.016.29.014.68-.11 1.064.812.39.942 1.334 3.252 1.452 3.488.118.236.196.512.04.826-.156.314-.236.512-.472.786-.236.276-.496.616-.708.826-.236.236-.482.492-.206.964.274.472 1.224 2.018 2.628 3.268 1.806 1.61 3.33 2.108 3.802 2.344.472.236.748.196 1.022-.118.276-.314 1.18-1.376 1.494-1.848.314-.472.628-.392 1.06-.236.432.156 2.752 1.298 3.224 1.534.472.236.786.354.904.55.118.196.118 1.14-.272 2.24z"/>
+            </svg>
+        </button>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
