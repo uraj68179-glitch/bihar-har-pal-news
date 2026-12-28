@@ -611,12 +611,11 @@ async function loadEPapers() {
     }
 }
 
-// Direct WhatsApp Chat to 9546147777
+// Direct WhatsApp Chat to 9546147777 (No pre-filled text)
 const waFloatBtn = document.getElementById("waFloatBtn");
 if (waFloatBtn) {
     waFloatBtn.addEventListener("click", () => {
-        const message = `Namaste Bihar Har Pal News, mujhe ek khabar / jaankari share karni hai.`;
-        window.open(`https://wa.me/919546147777?text=${encodeURIComponent(message)}`, "_blank");
+        window.open(`https://wa.me/919546147777`, "_blank");
     });
 }
 
