@@ -130,11 +130,28 @@ document.getElementById("whatsappShareBtn").addEventListener("click", () => {
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
 });
 
-document.getElementById("copyLinkBtn").addEventListener("click", () => {
+document.getElementById("copyLinkBtn").addEventListener("click", async () => {
     if (!currentOpenNews) return;
     const directLink = getDirectNewsUrl(currentOpenNews.id);
-    navigator.clipboard.writeText(directLink);
-    alert("✅ इस खबर का डायरेक्ट लिंक कॉपी हो गया है!");
+    const shareData = {
+        title: currentOpenNews.headline,
+        text: `📰 ${currentOpenNews.headline}\nपूरी खबर पढ़ें Bihar Har Pal News पर:`,
+        url: directLink
+    };
+
+    if (navigator.share) {
+        try {
+            await navigator.share(shareData);
+        } catch (err) {
+            if (err.name !== "AbortError") {
+                navigator.clipboard.writeText(directLink);
+                alert("✅ इस खबर का डायरेक्ट लिंक कॉपी हो गया है!");
+            }
+        }
+    } else {
+        navigator.clipboard.writeText(directLink);
+        alert("✅ इस खबर का डायरेक्ट लिंक कॉपी हो गया है!");
+    }
 });
 
 document.getElementById("closeModal").addEventListener("click", closeNewsModal);
